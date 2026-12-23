@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; style-src 'self' 'unsafe-inline'; media-src 'self' data:"
+    />
+    <title>Candle Bell</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header>
+      <div class="header-inner">
+        <h1>
+          <img class="brand-icon" src="assets/icon.svg" alt="" />
+          CandleBell<span class="brand-tail">.desktop</span>
+        </h1>
+        <div class="toolbar">
+          <span id="saved" role="status">已保存</span
+          ><button id="test" class="blue">◷ 测试提醒</button
+          ><button id="theme" title="切换主题" aria-label="切换主题">☼</button>
+        </div>
+      </div>
+    </header>
+    <main>
+      <section class="hero">
+        <span id="status" class="pill">已暂停</span><span id="clock"></span>
+        <div id="next-title">下一次收线提醒</div>
+        <div id="timer">--:--</div>
+        <div id="next-time">--:--</div>
+        <button id="pause" class="arm">启用提醒</button>
+        <div class="hero-bottom">
+          <span></span
+          ><label title="提醒音量"
+            >♫ <input type="range" id="volume" min="0" max="100" /><span
+              id="volume-value"
+              >80%</span
+            ></label
+          >
+        </div>
+      </section>
+      <section>
+        <div class="section-head">
+          <h2>提醒</h2>
+          <button id="clear-rules">全部关闭</button>
+        </div>
+        <p class="description">
+          选择收线周期，每个提醒可独立设置声音、提前时间和闪烁颜色。
+        </p>
+        <div id="rules" class="cards"></div>
+      </section>
+      <section>
+        <div class="section-head">
+          <h2>交易时段</h2>
+          <span class="chip" id="zone-label"></span>
+        </div>
+        <div class="session-grid">
+          <label
+            >市场预设<select id="preset">
+              <option value="custom">自定义</option>
+              <option value="cn">中国 · 沪深市场</option>
+              <option value="us">美国 · NYSE / Nasdaq</option>
+              <option value="all">全天</option>
+            </select></label
+          >
+          <div class="pair">
+            <label>开始<input id="opens" type="time" /></label
+            ><label>结束<input id="closes" type="time" /></label>
+          </div>
+          <label>时区<select id="timezone"></select></label>
+          <div>
+            <label>交易日</label>
+            <div id="days" class="days"></div>
+          </div>
+        </div>
+        <div class="session-footer">
+          <label
+            ><input id="allDay" type="checkbox" class="toggle" /><strong
+              >24 × 7 模式</strong
+            ></label
+          >
+        </div>
+      </section>
+      <details class="panel">
+        <summary>高级设置</summary>
+        <div class="advanced">
+          <div class="checks">
+            <label
+              ><input
+                type="checkbox"
+                id="visual"
+                class="toggle"
+              />窗口提醒</label
+            ><label
+              ><input
+                id="native"
+                type="checkbox"
+                class="toggle"
+              />系统通知</label
+            ><label
+              ><input
+                id="sound"
+                type="checkbox"
+                class="toggle"
+              />声音提醒</label
+            ><label
+              ><input
+                id="flash"
+                type="checkbox"
+                class="toggle"
+              />窗口闪烁</label
+            >
+          </div>
+          <div class="pair">
+            <label>午休开始<input id="breakStart" type="time" /></label
+            ><label>午休结束<input id="breakEnd" type="time" /></label>
+          </div>
+          <label class="break-toggle"
+            ><input
+              id="breakEnabled"
+              type="checkbox"
+            />午休期间仅静音（窗口与系统通知照常）</label
+          >
+        </div>
+      </details>
+      <section>
+        <div class="section-head">
+          <h2>最近提醒</h2>
+          <button id="clear-log">清空</button>
+        </div>
+        <div class="log-tabs">
+          <button class="active" id="today">今天</button
+          ><button id="all-logs">全部记录</button>
+        </div>
+        <div id="logs"></div>
+        <details class="diagnostics">
+          <summary>通知诊断</summary>
+          <div id="diagnostics"></div>
+        </details>
+      </section>
+    </main>
+    <dialog id="add-dialog">
+      <form id="add-form">
+        <h2>添加提醒</h2>
+        <p>自定义 K 线周期</p>
+        <div class="pair">
+          <label
+            >周期<input
+              id="new-period"
+              type="number"
+              value="5"
+              min="1"
+              required /></label
+          ><label
+            >单位<select id="new-unit">
+              <option value="1">秒</option>
+              <option value="60" selected>分钟</option>
+              <option value="3600">小时</option>
+            </select></label
+          >
+        </div>
+        <p id="form-error"></p>
+        <div class="dialog-actions">
+          <button id="cancel" type="button">取消</button
+          ><button type="submit" class="primary">添加提醒</button>
+        </div>
+      </form>
+    </dialog>
+    <script src="sounds.js"></script>
+    <script src="renderer.js"></script>
+  </body>
+</html>

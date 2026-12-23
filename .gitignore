@@ -1,0 +1,8 @@
+node_modules/
+dist/
+assets/*.png
+assets/*.ico
+*.log
+.DS_Store
+.git-sha256-backup/
+.git-sha1-backup/
