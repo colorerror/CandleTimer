@@ -40,7 +40,6 @@ function updateTray() {
 let win,
   tray,
   popup,
-  popupTimer,
   quitting = false,
   config,
   file;
@@ -76,27 +75,59 @@ else {
   };
   function visual(title, body) {
     if (popup && !popup.isDestroyed()) popup.close();
-    clearTimeout(popupTimer);
     const { x, y, width, height } = screen.getPrimaryDisplay().workArea;
-    popup = new BrowserWindow({
-      width: 304,
+    const notice = new BrowserWindow({
+      width: 270,
       height: 88,
-      x: x + width - 324,
+      x: x + width - 290,
       y: y + height - 108,
+      show: false,
       frame: false,
       alwaysOnTop: true,
       skipTaskbar: true,
       resizable: false,
       focusable: false,
-      webPreferences: { sandbox: true },
+      webPreferences: {
+        sandbox: true,
+        contextIsolation: true,
+        nodeIntegration: false,
+        preload: path.join(__dirname, "popup-preload.js"),
+      },
     });
-    const html = `<html><meta charset="UTF-8"><body style="margin:0;padding:12px 14px;background:#ffffff;color:#17386b;font:13px system-ui;border:1px solid #93b8fb;border-left:5px solid #2563eb;height:100%;box-sizing:border-box"><b style="display:flex;align-items:center;gap:10px;color:#2563eb"><span style="display:inline-grid;place-items:center;width:22px;height:22px;border-radius:8px;background:#eaf2ff">◷</span>${title}</b><p style="margin:8px 0 0;color:#526784;font-size:12px">${body}</p></body></html>`;
-    popup.loadURL("data:text/html;charset=utf-8," + encodeURIComponent(html));
-    popup.once("ready-to-show", () => popup?.showInactive());
-    popupTimer = setTimeout(() => {
-      popup?.close();
-      popup = null;
-    }, 8000);
+    popup = notice;
+    const escape = (value) =>
+      String(value).replace(
+        /[&<>"']/g,
+        (c) =>
+          ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;",
+          })[c],
+      );
+    const html = `<html><meta charset="UTF-8"><style>
+      *{box-sizing:border-box}body{margin:0;padding:12px 12px;background:#fff;color:#17386b;font:13px system-ui;border:1px solid #93b8fb;border-left:4px solid #2563eb;height:100%;overflow:hidden}
+      b{display:flex;align-items:center;gap:8px;color:#2563eb;padding-right:24px;font-size:13px;line-height:22px;white-space:nowrap}
+      .icon{display:inline-grid;place-items:center;width:22px;height:22px;flex-shrink:0;border-radius:7px;background:#eaf2ff}
+      p{margin:8px 0 0;color:#526784;font-size:12px;line-height:18px}
+      button{position:absolute;right:7px;top:8px;width:26px;height:26px;display:grid;place-items:center;border:0;border-radius:6px;background:transparent;color:#7a8ba5;cursor:pointer;padding:5px}
+      button:hover,button:focus-visible{background:#eaf2ff;color:#2563eb;outline:1px solid #93b8fb}
+    </style><body><button id="dismiss" title="关闭提醒" aria-label="关闭提醒"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="m4 4 8 8M12 4l-8 8"/></svg></button><b><span class="icon">◷</span>${escape(title)}</b><p>${escape(body)}</p></body></html>`;
+    notice.loadURL("data:text/html;charset=utf-8," + encodeURIComponent(html));
+    let timer;
+    notice.once("ready-to-show", () => {
+      if (notice.isDestroyed()) return;
+      notice.showInactive();
+      timer = setTimeout(() => {
+        if (!notice.isDestroyed()) notice.close();
+      }, 8000);
+    });
+    notice.once("closed", () => {
+      clearTimeout(timer);
+      if (popup === notice) popup = null;
+    });
   }
   function fire(job, due = Date.now()) {
     const sent = Date.now();
@@ -218,6 +249,10 @@ else {
         e.preventDefault();
         win.hide();
       }
+    });
+    ipcMain.on("dismiss-popup", (event) => {
+      if (popup && !popup.isDestroyed() && event.sender === popup.webContents)
+        popup.close();
     });
     ipcMain.handle("state", state);
     ipcMain.handle("test", () => fire({ test: true }));
