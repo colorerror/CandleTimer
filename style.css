@@ -699,3 +699,60 @@ body.flash {
   background: #42242e;
   border-color: #945064;
 }
+
+.theme-control {
+  position: relative;
+}
+#theme {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  color: var(--blue);
+}
+#theme-panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  width: 230px;
+  padding: 16px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: 0 10px 32px #142c5322;
+  z-index: 50;
+}
+#theme-panel strong {
+  display: block;
+  margin-bottom: 10px;
+}
+#theme-panel label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 0;
+  cursor: pointer;
+}
+#theme-panel input[type="radio"] {
+  accent-color: var(--blue);
+}
+#theme-schedule {
+  border-top: 1px solid var(--border);
+  margin-top: 8px;
+  padding-top: 8px;
+}
+#theme-schedule label {
+  font-size: 12px;
+  justify-content: space-between;
+}
+#theme-schedule input {
+  width: 105px;
+  padding: 7px;
+}
+#theme-schedule small {
+  color: var(--muted);
+  font-size: 11px;
+}
+[hidden] {
+  display: none !important;
+}

@@ -8,6 +8,7 @@ const {
   ipcMain,
   screen,
   powerMonitor,
+  nativeTheme,
 } = require("electron");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -60,8 +61,10 @@ else {
       due: j.due,
     })),
     supported: Notification.isSupported(),
+    systemDark: nativeTheme.shouldUseDarkColors,
   });
   const publish = () => win?.webContents.send("update", state());
+  nativeTheme.on("updated", () => publish());
   const log = (text) => {
     history.unshift({
       at: Date.now(),

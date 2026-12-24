@@ -18,8 +18,65 @@
         </h1>
         <div class="toolbar">
           <span id="saved" role="status">已保存</span
-          ><button id="test" class="blue">◷ 测试提醒</button
-          ><button id="theme" title="切换主题" aria-label="切换主题">☼</button>
+          ><button id="test" class="blue">◷ 测试提醒</button>
+          <div class="theme-control">
+            <button
+              id="theme"
+              title="主题外观"
+              aria-label="主题外观"
+              aria-expanded="false"
+              aria-controls="theme-panel"
+            >
+              <svg
+                id="theme-icon"
+                width="22"
+                height="22"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.7"
+                stroke-linecap="round"
+              >
+                <circle cx="12" cy="12" r="4" />
+                <path
+                  d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"
+                />
+              </svg>
+            </button>
+            <div id="theme-panel" hidden>
+              <strong>主题外观</strong
+              ><label
+                ><input
+                  type="radio"
+                  name="theme-mode"
+                  value="light"
+                />浅色</label
+              ><label
+                ><input
+                  type="radio"
+                  name="theme-mode"
+                  value="dark"
+                />深色</label
+              ><label
+                ><input
+                  type="radio"
+                  name="theme-mode"
+                  value="system"
+                />跟随系统</label
+              ><label
+                ><input
+                  type="radio"
+                  name="theme-mode"
+                  value="schedule"
+                />定时切换</label
+              >
+              <div id="theme-schedule" hidden>
+                <label>深色开始<input id="dark-start" type="time" /></label
+                ><label>浅色开始<input id="dark-end" type="time" /></label
+                ><small>使用本机时间</small>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </header>
@@ -168,6 +225,7 @@
       </form>
     </dialog>
     <script src="sounds.js"></script>
+    <script src="theme.js"></script>
     <script src="renderer.js"></script>
   </body>
 </html>

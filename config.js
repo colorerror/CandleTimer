@@ -7,6 +7,8 @@ const defaults = {
   flash: true,
   volume: 80,
   theme: "light",
+  darkStart: "18:00",
+  darkEnd: "07:00",
   session: {
     preset: "custom",
     timezone: "Asia/Shanghai",
@@ -70,6 +72,13 @@ function normalize(c) {
   )
     throw Error("交易日无效");
   result.volume = Math.min(100, Math.max(0, Number(result.volume) || 0));
+  if (!["light", "dark", "system", "schedule"].includes(result.theme))
+    result.theme = "light";
+  for (const key of ["darkStart", "darkEnd"])
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(result[key]))
+      throw Error("主题切换时间无效");
+  if (result.darkStart === result.darkEnd)
+    throw Error("深色主题开始与结束时间不能相同");
   return result;
 }
 module.exports = { normalize };

@@ -204,6 +204,7 @@ const countdown = (t) => {
 };
 function tick() {
   if (!state || !config) return;
+  applyTheme();
   $("clock").textContent = format(Date.now());
   const next = state.next
     .filter((j) => j.due != null && j.due > Date.now() - 1000)
@@ -253,12 +254,12 @@ function play(e) {
       o.type = n.type || "sine";
       g.gain.setValueAtTime(0.0001, t);
       g.gain.exponentialRampToValueAtTime(
-        Math.max(0.0002, ((e.volume / 100) * 0.6 * (n.gain || 1)) / maxOverlap),
+        Math.max(0.0002, ((e.volume / 100) * 0.9 * (n.gain || 1)) / maxOverlap),
         t + 0.005,
       );
       g.gain.setValueAtTime(
-        Math.max(0.0002, ((e.volume / 100) * 0.6 * (n.gain || 1)) / maxOverlap),
-        t + Math.min(0.08, n.d * 0.3),
+        Math.max(0.0002, ((e.volume / 100) * 0.9 * (n.gain || 1)) / maxOverlap),
+        t + n.d * 0.7,
       );
       g.gain.exponentialRampToValueAtTime(0.0001, t + n.d);
       o.connect(g).connect(audio.destination);
@@ -291,7 +292,8 @@ function play(e) {
 async function init() {
   state = await window.bell.state();
   config = structuredClone(state.config);
-  document.body.classList.toggle("dark", config.theme === "dark");
+  applyTheme();
+  themeFields();
   const zones = Intl.supportedValuesOf("timeZone");
   if (!zones.includes(config.session.timezone))
     zones.push(config.session.timezone);
@@ -365,9 +367,9 @@ $("pause").onclick = () => {
 };
 $("test").onclick = () => window.bell.test();
 $("theme").onclick = () => {
-  config.theme = config.theme === "dark" ? "light" : "dark";
-  document.body.classList.toggle("dark", config.theme === "dark");
-  save();
+  const open = $("theme-panel").hidden;
+  $("theme-panel").hidden = !open;
+  $("theme").setAttribute("aria-expanded", String(open));
 };
 $("clear-rules").onclick = () => {
   config.rules.forEach((r) => (r.enabled = false));
@@ -469,3 +471,61 @@ document.addEventListener("click", (e) =>
     if (!box.contains(e.target)) box.open = false;
   }),
 );
+
+function applyTheme() {
+  if (!config || !state) return;
+  const dark = BellTheme.resolveDark(config, state.systemDark);
+  if (document.body.classList.contains("dark") !== dark)
+    document.body.classList.toggle("dark", dark);
+  const icon = $("theme-icon");
+  if (icon.dataset.dark === String(dark)) return;
+  icon.dataset.dark = String(dark);
+  icon.innerHTML = dark
+    ? '<path d="M20.5 13.2A8.6 8.6 0 0 1 10.8 3.5a8.7 8.7 0 1 0 9.7 9.7Z"/>'
+    : '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>';
+}
+function themeFields() {
+  document.querySelectorAll('input[name="theme-mode"]').forEach((input) => {
+    input.checked = input.value === config.theme;
+  });
+  $("theme-schedule").hidden = config.theme !== "schedule";
+  $("dark-start").value = config.darkStart;
+  $("dark-end").value = config.darkEnd;
+}
+document.querySelectorAll('input[name="theme-mode"]').forEach(
+  (input) =>
+    (input.onchange = () => {
+      config.theme = input.value;
+      themeFields();
+      applyTheme();
+      save();
+    }),
+);
+for (const [id, key] of [
+  ["dark-start", "darkStart"],
+  ["dark-end", "darkEnd"],
+])
+  $(id).onchange = () => {
+    if (!$(id).value) return;
+    const other = key === "darkStart" ? config.darkEnd : config.darkStart;
+    if ($(id).value === other) {
+      $("saved").textContent = "主题开始与结束时间不能相同";
+      return;
+    }
+    config[key] = $(id).value;
+    applyTheme();
+    save();
+  };
+function closeTheme() {
+  $("theme-panel").hidden = true;
+  $("theme").setAttribute("aria-expanded", "false");
+}
+document.addEventListener("click", (e) => {
+  if (!e.target.closest(".theme-control")) closeTheme();
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && !$("theme-panel").hidden) {
+    closeTheme();
+    $("theme").focus();
+  }
+});
