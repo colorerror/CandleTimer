@@ -2,6 +2,10 @@
 
 Windows / macOS 收线计时与交易提醒桌面应用，基于 Electron。界面参考 TradeBell 的工作流，图标与音效由本项目自行制作。
 
+## 安装包
+
+在 [GitHub Releases](https://github.com/colorerror/CandleTimer/releases/latest) 下载 Windows x64 安装程序，或适合 Mac 芯片的 Apple Silicon / Intel DMG。
+
 ## 功能
 
 - 默认收线周期：1、3、5、10、15、30 分钟及 1 小时。默认卡片不能移除，可单独启停。
@@ -24,7 +28,7 @@ npm start
 npm run dist
 ```
 
-启动与打包前自动生成应用图标及 0–99 托盘数字图标。Windows 上生成 NSIS 安装包，macOS 上生成 DMG。Windows 已本机验证；macOS 仍需真机验证。当前安装包未签名，正式 macOS 分发需配置签名和公证。
+启动与打包前自动生成应用图标及 0–99 托盘数字图标。Windows 上生成 NSIS 安装包，macOS 上生成 DMG。Windows 已本机验证；macOS 由 GitHub Actions 构建，仍需真机验证。Windows 安装包未签名，macOS 使用临时签名，正式分发需配置 Developer ID 签名和公证。
 
 ## Windows 快速更新
 
@@ -59,3 +63,9 @@ npm test
 - 系统勿扰可能影响原生横幅；系统 show 回调不代表用户已看到横幅。
 - 声音参考原站的类型，自行合成，音色不保证与原站完全相同。
 - 记录暂存于本次运行内存；尚无固定时刻提醒、节假日清单、开盘锚定及云端自动更新。
+
+## 发布版本
+
+更新 package.json 版本号并提交后，推送对应版本标签（如 `v0.7.0`），GitHub Actions 会构建 Windows x64、macOS arm64 和 macOS x64。三项构建全部成功后自动发布到 Releases。也可以从 Actions 页面手动执行构建，下载工作流产物。
+
+运行中状态使用蓝色，暂停状态为灰色；停止提醒按钮为红色，启用提醒按钮为蓝色。v0.7 提高音频输出增益并限制多音色叠加峰值。
