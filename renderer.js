@@ -215,6 +215,7 @@ function tick() {
       : "● 按交易时段运行";
   $("pause").textContent = config.paused ? "⏻ 启用提醒" : "⏻ 停止提醒";
   $("pause").classList.toggle("paused", config.paused);
+  $("status").classList.toggle("paused", config.paused);
   $("timer").textContent = next ? countdown(next.due) : "--:--";
   $("next-title").textContent = next
     ? "下一次：" + label(next) + "收线提醒"
@@ -232,7 +233,18 @@ function play(e) {
   if (e.tone !== "silent" && e.volume > 0) {
     audio ||= new AudioContext();
     audio.resume();
-    for (const n of BellSounds.notes(e.tone)) {
+    const sequence = BellSounds.notes(e.tone);
+    const maxOverlap = Math.max(
+      1,
+      ...sequence.map((note) =>
+        sequence
+          .filter(
+            (other) => other.at <= note.at && other.at + other.d > note.at,
+          )
+          .reduce((sum, other) => sum + (other.gain || 1), 0),
+      ),
+    );
+    for (const n of sequence) {
       const o = audio.createOscillator(),
         g = audio.createGain(),
         t = audio.currentTime + n.at;
@@ -241,8 +253,12 @@ function play(e) {
       o.type = n.type || "sine";
       g.gain.setValueAtTime(0.0001, t);
       g.gain.exponentialRampToValueAtTime(
-        Math.max(0.0002, (e.volume / 100) * 0.12 * (n.gain || 1)),
+        Math.max(0.0002, ((e.volume / 100) * 0.6 * (n.gain || 1)) / maxOverlap),
         t + 0.005,
+      );
+      g.gain.setValueAtTime(
+        Math.max(0.0002, ((e.volume / 100) * 0.6 * (n.gain || 1)) / maxOverlap),
+        t + Math.min(0.08, n.d * 0.3),
       );
       g.gain.exponentialRampToValueAtTime(0.0001, t + n.d);
       o.connect(g).connect(audio.destination);

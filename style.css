@@ -674,3 +674,28 @@ body.flash {
   max-height: 280px;
   overflow-y: auto;
 }
+
+.pill.paused {
+  color: #747d8c;
+  background: #eef0f3;
+  border-color: #d6dbe2;
+}
+.arm:not(.paused) {
+  color: #cf3453;
+  background: #fce9ee;
+  border-color: #e7a3b3;
+}
+.arm:not(.paused):hover {
+  background: #f9dce4;
+  border-color: #d77e93;
+}
+.dark .pill.paused {
+  color: #a0a8b6;
+  background: #292e37;
+  border-color: #424a58;
+}
+.dark .arm:not(.paused) {
+  color: #ff9eb3;
+  background: #42242e;
+  border-color: #945064;
+}

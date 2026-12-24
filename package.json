@@ -1,6 +1,6 @@
 {
   "name": "candle-bell",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "private": true,
   "description": "Cross-platform candle reminders",
   "main": "main.js",
@@ -29,7 +29,11 @@
     "mac": {
       "target": "dmg",
       "category": "public.app-category.finance",
-      "icon": "assets/icon.png"
+      "icon": "assets/icon.png",
+      "identity": "-",
+      "notarize": false,
+      "entitlements": "build/entitlements.mac.plist",
+      "entitlementsInherit": "build/entitlements.mac.plist"
     },
     "nsis": {
       "oneClick": false,
