@@ -133,7 +133,7 @@ else {
     const sent = Date.now();
     const delivery = deliveryOptions(config, sent);
     log(`调度偏差 ${sent - due}ms · 本地提交`);
-    const title = job.test ? "测试提醒" : `${job.seconds / 60} 分钟 K 线提醒`;
+    const title = job.test ? "测试提醒" : `${job.seconds / 60} 分钟提醒`;
     const body = job.test
       ? "这是一条新的通知 · " + new Date().toLocaleTimeString()
       : job.lead
