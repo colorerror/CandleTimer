@@ -1,6 +1,6 @@
 {
   "name": "candle-bell",
-  "version": "0.8.2",
+  "version": "0.8.3",
   "private": true,
   "description": "Cross-platform candle reminders",
   "main": "main.js",

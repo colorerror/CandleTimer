@@ -15,10 +15,25 @@ const path = require("node:path");
 const { Scheduler } = require("./scheduler");
 const { deliveryOptions } = require("./delivery");
 const { normalize } = require("./config");
-const { traySeconds } = require("./tray-counter");
+const { traySeconds, macTrayTitle } = require("./tray-counter");
 let scheduler, trayValue;
 const trayImages = new Map();
 function updateTray() {
+  if (process.platform === "darwin") {
+    const title = macTrayTitle(scheduler.jobs, config.paused);
+    if (title !== trayValue) {
+      trayValue = title;
+      tray.setTitle(title, { fontType: "monospacedDigit" });
+      tray.setToolTip(
+        config.paused
+          ? "已暂停"
+          : title === "--:--"
+            ? "暂无提醒"
+            : "距离提醒 " + title,
+      );
+    }
+    return;
+  }
   const value = traySeconds(scheduler.jobs, config.paused);
   if (value === trayValue) return;
   trayValue = value;
@@ -221,9 +236,11 @@ else {
     config.presetsInitialized = true;
     config.rules.sort((a, b) => a.seconds - b.seconds);
     tray = new Tray(
-      nativeImage
-        .createFromPath(path.join(__dirname, "assets/icon.png"))
-        .resize({ width: 32, height: 32 }),
+      process.platform === "darwin"
+        ? nativeImage.createEmpty()
+        : nativeImage
+            .createFromPath(path.join(__dirname, "assets/icon.png"))
+            .resize({ width: 32, height: 32 }),
     );
     tray.on("click", () => win.show());
     win = new BrowserWindow({
